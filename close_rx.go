@@ -21,7 +21,9 @@ func (r *Receiver) CloseFlushCount() int {
 		return 0
 	}
 	if r.sink != nil {
-		r.sink.Clear()
+		// 先 Flush 量取尚未吐完的积压，再 Close 关闭底层；
+		// 不能在 Flush 之前 Clear，否则积压被丢弃，计数恒为 0，
+		// 末班日志对不上船运台账。
 		flushed := r.sink.Flush()
 		_ = r.sink.Close()
 		r.ring = nil
